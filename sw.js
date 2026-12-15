@@ -19,10 +19,10 @@ self.addEventListener('activate', e => {
 // Red primero (así llegan las actualizaciones) y, si no hay conexión, la copia guardada.
 self.addEventListener('fetch', e => {
   const r = e.request;
-  if (r.method !== 'GET') return;
+  if (r.method !== 'GET' || !/^https?:/.test(r.url)) return;
   e.respondWith(
     fetch(r).then(res => {
-      if (res && (res.ok || res.type === 'opaque')) {
+      if (res && (res.status === 200 || res.type === 'opaque')) {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(r, copy));
       }
